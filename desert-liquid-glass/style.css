@@ -2,26 +2,8 @@
 Theme Name: Desert Liquid Glass
 Author: PCW Integrates
 Author URI: https://pcwprops.com/integrates/wp/themes
-Description: Desert Liquid Glass is a fast, fully customizable, and visually striking child theme designed for blogs, personal portfolios, and business websites.  Using an immersive cinematic approach, it creates a unique visual experience while maintaining usability and performance. The experianse uses gsap to enable scroll locked animations that enhance the visual storytelling. Built on a stable parent theme foundation, it inherits rock-solid performance and compatibility while introducing a refined, glass-inspired aesthetic and enhanced design controls.
-
-Optimized for speed and SEO, Desert Liquid Glass uses clean, well-structured markup and schema-ready foundations to help search engines better understand and rank your content. As a child theme, it allows you to safely customize styles, layouts, and functionality without risking overwrites during parent theme updates.
-
-The theme includes flexible layout options, configurable sidebars, and multiple widget areas—giving you full creative control. Desert Liquid Glass integrates seamlessly with popular page builders, enabling you to design pages visually while maintaining a lightweight and performance-focused frontend.
-
-A curated set of starter styles and design enhancements makes it easy to launch quickly, while still offering the freedom to extend and personalize your site through custom CSS, template overrides, or additional child-theme enhancements.
-
-Key Features:
-	•	Child theme architecture for safe customization
-	•	WooCommerce ready
-	•	Fully responsive and mobile-first
-	•	Compatible with major WordPress plugins
-	•	Translation ready
-	•	Lightweight and performance-optimized
-	•	Extendable through custom styles and template overrides
-	•	Regularly maintained and update-friendly
-
-Looking for a modern, elegant child theme with a fluid glass-inspired design? Desert Liquid Glass delivers speed, flexibility, and visual polish—making it the perfect foundation for building and evolving your WordPress website with confidence.
-Version: 1.0.0
+Description: Scoped Desert Liquid Glass panels and actions for Astra. Load the theme and appearance selectors on the page regions that use them.
+Version: 1.1.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: desert-liquid-glass

@@ -1,0 +1,60 @@
+/* Opt in per region. Ordinary Astra pages retain their original styles. */
+[data-dlg-theme].dlg-scene {
+  box-sizing: border-box;
+  color: var(--pcw-text-primary);
+  background-color: var(--pcw-surface-canvas);
+  background-image: radial-gradient(ellipse at 95% 0%, var(--pcw-surface-highlight), transparent 64%);
+  padding: clamp(var(--pcw-component-panel-gutter), 5vw, 4rem);
+  overflow-wrap: anywhere;
+  isolation: isolate;
+}
+[data-dlg-theme] .dlg-panel {
+  box-sizing: border-box;
+  max-inline-size: 68ch;
+  margin-inline: auto;
+  padding: clamp(var(--pcw-component-panel-gutter), 4vw, var(--pcw-component-panel-padding));
+  border-radius: var(--pcw-surface-radius);
+  border: 1px solid var(--pcw-border-default, var(--pcw-border-focus));
+  color: var(--pcw-text-primary);
+  background-color: var(--pcw-surface-canvas);
+  background-image: linear-gradient(var(--pcw-surface-glass), var(--pcw-surface-glass));
+  box-shadow: inset 0 1px var(--pcw-surface-highlight), 0 12px 36px var(--pcw-surface-shadow);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-dlg-theme] .dlg-panel {
+    background-color: color-mix(in srgb, var(--pcw-surface-canvas) 85%, transparent);
+    -webkit-backdrop-filter: blur(var(--pcw-surface-blur));
+    backdrop-filter: blur(var(--pcw-surface-blur));
+  }
+}
+[data-dlg-theme] .dlg-panel :is(h1,h2,h3,h4,h5,h6,p) { color: inherit; }
+[data-dlg-theme] .dlg-panel .dlg-action {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: 100%;
+  min-block-size: var(--pcw-component-control-minimum);
+  padding: .5em 1.25em;
+  background: var(--pcw-action-primary);
+  color: var(--pcw-text-on-primary);
+  border-radius: var(--pcw-surface-radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+[data-dlg-theme] .dlg-panel .dlg-action:hover { text-decoration: underline; }
+[data-dlg-theme] .dlg-panel :focus-visible {
+  outline: 3px solid var(--pcw-text-primary);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  [data-dlg-theme] .dlg-panel {
+    background: var(--pcw-surface-canvas);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-dlg-theme] .dlg-panel .dlg-action { border: 1px solid ButtonText; }
+}

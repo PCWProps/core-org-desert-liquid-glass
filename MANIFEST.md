@@ -1,7 +1,6 @@
-# pcwprops-design-system MANIFEST (dlg-style-system)
+# Desert Liquid Glass manifest
 
-- **System:** pcwprops-design-system (DLG Liquid Glass UI)
-- **Purpose:** Shared design system for all PCW Props apps and systems.
-- **Public interfaces:** theme.css, style.css, tokens, component-library.
-- **Dependencies:** None.
-- **Design-system version:** self (1.0).
+- The PCWPROPS Design Operating System v1.0 defines semantic roles. This repository packages their theme implementation.
+- The Astra child theme lives in [desert-liquid-glass](desert-liquid-glass/). Its PHP constant and stylesheet header govern that package version.
+- The root VERSION tracks the repository release independently. Legacy files and archives are retained for compatibility.
+- See [public interface](contracts/public-interface.md) and [gallery](examples/themes.html). No bundled motion engine or external font request is required for the gallery.
