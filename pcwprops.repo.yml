@@ -1,0 +1,15 @@
+repo-type: org
+division: pcwprops
+tech-stack: WordPress
+owners: ["@Pcw-Life"]
+data-classification: public
+regulated-data: []
+encryption-required: true
+compliance-frameworks: [cis]
+compliance:
+  encryption:
+    at-rest: GitHub managed repository storage
+    in-transit: HTTPS for Git and Actions
+  evidence: [CODEOWNERS, .github/workflows/validate.yml]
+  frameworks:
+    cis: [cc-002]

@@ -1,0 +1,130 @@
+/* Generated DLG theme roles. Keep client identities out of this file. */
+[data-dlg-theme="arizona-sky"] {
+  --pcw-surface-canvas: #1A1828;
+  --pcw-surface-glass: #1A1F29D6;
+  --pcw-text-primary: #F8D6B0;
+  --pcw-text-on-primary: #000000;
+  --pcw-action-primary: #C3523D;
+  --pcw-border-focus: #C3523D;
+  --pcw-surface-highlight: #FF80384D;
+  --pcw-surface-shadow: #080A1A42;
+  --pcw-surface-blur: 24px;
+  --pcw-surface-radius: 16px;
+  --pcw-component-panel-gutter: 16px;
+  --pcw-component-panel-padding: 24px;
+  --pcw-component-control-minimum: 48px;
+}
+[data-dlg-theme="desert-nights"] {
+  --pcw-surface-canvas: #0C0B24;
+  --pcw-surface-glass: #0A0A1AE5;
+  --pcw-text-primary: #E8B7FF;
+  --pcw-text-on-primary: #000000;
+  --pcw-action-primary: #A96DD4;
+  --pcw-border-focus: #A96DD4;
+  --pcw-surface-highlight: #D638FF85;
+  --pcw-surface-shadow: #03030A57;
+  --pcw-surface-blur: 32px;
+  --pcw-surface-radius: 16px;
+  --pcw-component-panel-gutter: 16px;
+  --pcw-component-panel-padding: 24px;
+  --pcw-component-control-minimum: 48px;
+}
+[data-dlg-theme="desert-oasis"] {
+  --pcw-surface-canvas: #08242F;
+  --pcw-surface-glass: #14382ED6;
+  --pcw-text-primary: #D5F2DC;
+  --pcw-text-on-primary: #0A1F1A;
+  --pcw-action-primary: #3EA77C;
+  --pcw-border-focus: #3EA77C;
+  --pcw-surface-highlight: #61F5BD4D;
+  --pcw-surface-shadow: #051F1A3D;
+  --pcw-surface-blur: 24px;
+  --pcw-surface-radius: 16px;
+  --pcw-component-panel-gutter: 16px;
+  --pcw-component-panel-padding: 24px;
+  --pcw-component-control-minimum: 48px;
+}
+[data-dlg-theme="desert-sun"] {
+  --pcw-surface-canvas: #FFF1D0;
+  --pcw-surface-glass: #FAF5E0DB;
+  --pcw-text-primary: #1C1B20;
+  --pcw-text-on-primary: #1A2938;
+  --pcw-action-primary: #FF9A3C;
+  --pcw-border-focus: #FF9A3C;
+  --pcw-surface-highlight: #FFC75952;
+  --pcw-surface-shadow: #2914083D;
+  --pcw-surface-blur: 20px;
+  --pcw-surface-radius: 16px;
+  --pcw-component-panel-gutter: 16px;
+  --pcw-component-panel-padding: 24px;
+  --pcw-component-control-minimum: 48px;
+}
+[data-dlg-theme="first-light"] {
+  --pcw-surface-canvas: #171A28;
+  --pcw-surface-glass: #141F1ADB;
+  --pcw-text-primary: #F4E6D1;
+  --pcw-text-on-primary: #141414;
+  --pcw-action-primary: #D9B58C;
+  --pcw-border-focus: #D9B58C;
+  --pcw-surface-highlight: #FADB9E57;
+  --pcw-surface-shadow: #1F120A47;
+  --pcw-surface-blur: 24px;
+  --pcw-surface-radius: 16px;
+  --pcw-component-panel-gutter: 16px;
+  --pcw-component-panel-padding: 24px;
+  --pcw-component-control-minimum: 48px;
+}
+[data-dlg-theme="jane-aire"] {
+  --pcw-surface-canvas: #D7C6AE;
+  --pcw-surface-glass: #C7C4B0C2;
+  --pcw-text-primary: #000000;
+  --pcw-text-on-primary: #000000;
+  --pcw-action-primary: #0EA98E;
+  --pcw-border-focus: #0EA98E;
+  --pcw-surface-highlight: #FFFFFF85;
+  --pcw-surface-shadow: #163F4B6B;
+  --pcw-surface-blur: 24px;
+  --pcw-surface-radius: 16px;
+  --pcw-component-panel-gutter: 16px;
+  --pcw-component-panel-padding: 24px;
+  --pcw-component-control-minimum: 48px;
+}
+[data-dlg-theme="morning-haze"] {
+  --pcw-surface-canvas: #191934;
+  --pcw-surface-glass: #331F2ED1;
+  --pcw-text-primary: #FFD6E0;
+  --pcw-text-on-primary: #1A0F1F;
+  --pcw-action-primary: #D77A8D;
+  --pcw-border-focus: #D77A8D;
+  --pcw-surface-highlight: #FFB8E057;
+  --pcw-surface-shadow: #1F0A1F40;
+  --pcw-surface-blur: 24px;
+  --pcw-surface-radius: 16px;
+  --pcw-component-panel-gutter: 16px;
+  --pcw-component-panel-padding: 24px;
+  --pcw-component-control-minimum: 48px;
+}
+[data-dlg-theme="red-rocks"] {
+  --pcw-surface-canvas: #1E141E;
+  --pcw-surface-glass: #1F120FDB;
+  --pcw-text-primary: #F1C1A6;
+  --pcw-text-on-primary: #FFFFFF;
+  --pcw-action-primary: #B84E3F;
+  --pcw-border-focus: #B84E3F;
+  --pcw-surface-highlight: #FF613352;
+  --pcw-surface-shadow: #1A080547;
+  --pcw-surface-blur: 24px;
+  --pcw-surface-radius: 16px;
+  --pcw-component-panel-gutter: 16px;
+  --pcw-component-panel-padding: 24px;
+  --pcw-component-control-minimum: 48px;
+}
+[data-dlg-appearance="dark"] {
+  --pcw-border-default: #383838;
+}
+[data-dlg-appearance="light"] {
+  --pcw-border-default: #E6E6E6;
+}
+[data-dlg-appearance="reduced-contrast"] {
+  --pcw-border-default: #383838;
+}

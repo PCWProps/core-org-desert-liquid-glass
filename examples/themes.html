@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desert Liquid Glass · Theme gallery</title>
+<link rel="stylesheet" href="../desert-liquid-glass/dlg.css">
+<link rel="stylesheet" href="../desert-liquid-glass/panels.css">
+<style>
+  body { margin:0; font: 1rem/1.55 system-ui, sans-serif; }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:1rem 5vw; gap:1rem }
+  select { font:inherit; padding:.5rem }
+  h1 { font-size:1.3rem; margin:0 }
+  h2 { font-size:clamp(2rem,6vw,4rem); line-height:1.1; margin:.2em 0 }
+  small { text-transform:uppercase; letter-spacing:.14em }
+  main { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,32rem),1fr)) }
+</style>
+<header id="top"><h1>Desert Liquid Glass</h1>
+<label>Appearance <select id="appearance"><option value="dark">Dark</option><option value="light">Light</option><option value="reduced-contrast">Reduced contrast</option></select></label></header>
+<main data-dlg-appearance="dark">
+  <section class="dlg-scene" data-dlg-theme="first-light">
+    <div class="dlg-panel">
+      <small>Theme 01 / 08</small>
+      <h2>First Light</h2>
+      <p>Sand and apricot against a sky just before sunrise.</p>
+      <a class="dlg-action" href="#top">Back to top</a>
+    </div>
+  </section>
+  <section class="dlg-scene" data-dlg-theme="morning-haze">
+    <div class="dlg-panel">
+      <small>Theme 02 / 08</small>
+      <h2>Morning Haze</h2>
+      <p>A rose glow softens deep plum shadows.</p>
+      <a class="dlg-action" href="#top">Back to top</a>
+    </div>
+  </section>
+  <section class="dlg-scene" data-dlg-theme="desert-sun">
+    <div class="dlg-panel">
+      <small>Theme 03 / 08</small>
+      <h2>Desert Sun</h2>
+      <p>Warm ivory and orange in the midday light.</p>
+      <a class="dlg-action" href="#top">Back to top</a>
+    </div>
+  </section>
+  <section class="dlg-scene" data-dlg-theme="desert-oasis">
+    <div class="dlg-panel">
+      <small>Theme 04 / 08</small>
+      <h2>Desert Oasis</h2>
+      <p>Palm green reflected in a shaded pool.</p>
+      <a class="dlg-action" href="#top">Back to top</a>
+    </div>
+  </section>
+  <section class="dlg-scene" data-dlg-theme="arizona-sky">
+    <div class="dlg-panel">
+      <small>Theme 05 / 08</small>
+      <h2>Arizona Sky</h2>
+      <p>Terracotta at the edge of a twilight sky.</p>
+      <a class="dlg-action" href="#top">Back to top</a>
+    </div>
+  </section>
+  <section class="dlg-scene" data-dlg-theme="desert-nights">
+    <div class="dlg-panel">
+      <small>Theme 06 / 08</small>
+      <h2>Desert Nights</h2>
+      <p>Violet light against deep indigo.</p>
+      <a class="dlg-action" href="#top">Back to top</a>
+    </div>
+  </section>
+  <section class="dlg-scene" data-dlg-theme="red-rocks">
+    <div class="dlg-panel">
+      <small>Theme 07 / 08</small>
+      <h2>Red Rocks</h2>
+      <p>Iron red and pale sandstone in the last light of day.</p>
+      <a class="dlg-action" href="#top">Back to top</a>
+    </div>
+  </section>
+  <section class="dlg-scene" data-dlg-theme="jane-aire">
+    <div class="dlg-panel">
+      <small>Theme 08 / 08</small>
+      <h2>Jane-Aire</h2>
+      <p>Oasis teal on a soft sandstone ground.</p>
+      <a class="dlg-action" href="#top">Back to top</a>
+    </div>
+  </section>
+</main>
+<script>
+document.querySelector('select').addEventListener('change', event => {
+  document.querySelector('main').dataset.dlgAppearance = event.target.value;
+});
+</script>
+</html>

@@ -11,7 +11,7 @@
 /**
  * Define Constants
  */
-define( 'CHILD_THEME_DESERT_LIQUID_GLASS_VERSION', '1.0.0' );
+define( 'CHILD_THEME_DESERT_LIQUID_GLASS_VERSION', '1.1.0' );
 
 /**
  * Enqueue styles
@@ -19,7 +19,8 @@ define( 'CHILD_THEME_DESERT_LIQUID_GLASS_VERSION', '1.0.0' );
 function child_enqueue_styles() {
 
 	wp_enqueue_style( 'desert-liquid-glass-theme-css', get_stylesheet_directory_uri() . '/style.css', array('astra-theme-css'), CHILD_THEME_DESERT_LIQUID_GLASS_VERSION, 'all' );
-
+	wp_enqueue_style( 'dlg-tokens', get_stylesheet_directory_uri() . '/dlg.css', array( 'desert-liquid-glass-theme-css' ), CHILD_THEME_DESERT_LIQUID_GLASS_VERSION );
+	wp_enqueue_style( 'dlg-panels', get_stylesheet_directory_uri() . '/panels.css', array( 'dlg-tokens' ), CHILD_THEME_DESERT_LIQUID_GLASS_VERSION );
 }
 
 add_action( 'wp_enqueue_scripts', 'child_enqueue_styles', 15 );
