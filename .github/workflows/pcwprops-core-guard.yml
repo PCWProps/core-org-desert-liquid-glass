@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 12
     permissions:
       contents: write
+      actions: read
       checks: read
       pull-requests: write
       issues: write
@@ -25,7 +26,7 @@ jobs:
           set -euo pipefail
           gh api -H 'Accept: application/vnd.github.raw+json' \
             "repos/$GITHUB_REPOSITORY/contents/.github/pcwprops-core/guard.mjs?ref=$GITHUB_SHA" > "$RUNNER_TEMP/guard.mjs"
-          printf '%s  %s\n' 'd0b86a9586d3b2225eb8dae412be32907566fa2fc5a5a716fb6b91dd743fa178' "$RUNNER_TEMP/guard.mjs" | sha256sum --check --strict -
+          printf '%s  %s\n' 'b530d826379be340a42f1dc8a36fabeb9a731c133755b00b8e424b7e99c88f7b' "$RUNNER_TEMP/guard.mjs" | sha256sum --check --strict -
       - name: Check the GitHub push payload or run a controlled recovery drill
         id: decision
         env:

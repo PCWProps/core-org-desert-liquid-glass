@@ -4,7 +4,7 @@ import { readFileSync, appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
 
-export const target = Object.freeze({"id":1150304680,"name":"PCWProps/core-org-desert-liquid-glass","private":false,"job":"validate","directPR":true});
+export const target = Object.freeze({"id":1150304680,"name":"PCWProps/core-org-desert-liquid-glass","private":false,"job":"validate","workflow":".github/workflows/validate.yml","workflowId":467465464});
 const need = (ok, reason) => { if (!ok) throw new Error(reason); };
 const oid = id => typeof id === 'string' && /^[0-9a-f]{40}$/.test(id) && !/^0+$/.test(id);
 const branch = 'refs/heads/main';
@@ -92,6 +92,21 @@ export function policy(api, sleep = wait) {
       need(matched.every(j => Date.parse(j.started_at) >= Date.parse(pr.created_at)), 'Stale test job');
     }
     need(matched.length && matched.every(good), 'Required pre-merge validation missing or unsuccessful');
+    let hasPullRequest = false;
+    for (const job of matched) {
+      const url = new URL(job.details_url);
+      const runId = /\/actions\/runs\/(\d+)\/job\/(\d+)$/.exec(url.pathname);
+      need(runId && url.origin === 'https://github.com' && url.pathname.startsWith('/' + target.name + '/actions/') &&
+        String(job.id) === runId[2], 'Unrecognized check source');
+      const run = api('/actions/runs/' + runId[1]);
+      need(String(run.id) === runId[1] && run.repository.id === target.id && run.head_repository?.id === target.id &&
+        run.workflow_id === target.workflowId && run.path === target.workflow &&
+        run.check_suite_id === job.check_suite.id && run.head_sha === head &&
+        ['pull_request','push'].includes(run.event) && run.status === 'completed' && run.conclusion === 'success',
+        'Unexpected validation workflow or run');
+      if (run.event === 'pull_request') hasPullRequest = true;
+    }
+    need(hasPullRequest, 'Missing pull request validation');
     return pr.number;
   }
   // An unverified PR is not proof of a direct push. Only a fully enumerated
@@ -183,7 +198,6 @@ export function policy(api, sleep = wait) {
     const replay = write(ref, restored.sha, 'review(core): preserve changes from ' + after.sha, patch.redo);
     need(replay.commit.tree.sha === after.commit.tree.sha && tip(name) === restored.sha &&
       tip(ref) === replay.sha, 'Review branch changed');
-    if (!target.directPR && !rehearsal) return {ref,sha:replay.sha};
     const pr = api('/pulls', {base:name,head:ref,draft:true,
       title: rehearsal ? 'test(core): isolated rollback rehearsal' : 'Review direct push ' + after.sha.slice(0,12),
       body:'Original commit ' + after.sha + '\n\nRestored by ' + restored.sha +
@@ -223,8 +237,6 @@ export function policy(api, sleep = wait) {
     const restored = restore('main',base,row,patch);
     console.log('Restored tree ' + base.commit.tree.sha + ' at ' + restored.sha);
     const pr = corrective('main',restored,row,patch);
-    if (!pr.number) return 'Restored ' + base.sha + ' at ' + restored.sha +
-      '. Review branch ' + pr.ref + ' queued for the Core App.';
     return 'Restored ' + base.sha + ' at ' + restored.sha + '. Draft PR #' + pr.number + ' preserves ' + sha;
   }
   return {inspect, trusted, patches, write, create, restore, corrective, tip, commit};
@@ -250,7 +262,7 @@ export function drill(p, api, sha, run) {
     const restored = p.restore(name,before,after,patch);
     owned.set(name,restored.sha);
     need(p.tip() === sha, 'Main advanced during drill');
-    if (target.private && target.directPR) {
+    if (target.private) {
       const pr = p.corrective(name,restored,after,patch,true);
       owned.set(pr.ref,pr.sha);
       const closed = api('/pulls/' + pr.number, {state:'closed'}, 'PATCH');
