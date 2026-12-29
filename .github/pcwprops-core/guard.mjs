@@ -58,8 +58,8 @@ export function policy(api, sleep = wait) {
     }
     throw Error('Review pagination limit');
   }
-  function checks(sha) {
-    const r = api('/commits/' + sha + '/check-runs?app_id=15368&filter=all&per_page=100');
+  function checks(sha, filter = "all") {
+    const r = api('/commits/' + sha + '/check-runs?app_id=15368&filter=' + filter + '&per_page=100');
     need(r.total_count === r.check_runs.length, 'Truncated validation evidence');
     return r.check_runs.filter(j => j.app?.id === actions && j.head_sha === sha);
   }
@@ -130,7 +130,7 @@ export function policy(api, sleep = wait) {
       const prior = commit(base);
       if (marker.test(prior.commit.message)) trusted(base, depth + 1);
       else {
-        const proofs = checks(base).filter(j => j.name === 'PCWPROPS Core / push guard');
+        const proofs = checks(base,"latest").filter(j => j.name === 'PCWPROPS Core / push guard');
         need(proofs.length && proofs.every(j => j.status === 'completed' && j.conclusion === 'success'),
           'Parent is missing push clearance');
         for (const proof of proofs) {
@@ -243,7 +243,8 @@ export function policy(api, sleep = wait) {
   }
   async function inspect(event, sha, mode) {
     need(event.repository.id === target.id && event.repository.full_name === target.name && oid(sha), 'Wrong repository');
-    need(tip() === sha, 'Revision is no longer current main');
+    const wasCurrent = tip() === sha;
+    need(wasCurrent || mode === 'guard', 'Revision is no longer current main');
     const row = commit(sha);
     const isPush = event.ref === branch && event.after === sha;
     if (isPush) need(event.deleted === false && event.forced === false && event.created === false &&
@@ -257,12 +258,28 @@ export function policy(api, sleep = wait) {
       prs = merged(sha);
     }
     if (prs.length) {
+      if (isPush) need(row.parents.length === 1 && row.parents[0].sha === event.before, 'Unexpected pre-push base');
+      // Give a preceding push time to publish evidence when jobs start out of order.
+      const previous = row.parents[0]?.sha;
+      if (oid(previous) && previous !== target.anchor && !marker.test(commit(previous).commit.message)) {
+        for (const delay of [3000,9000,18000,30000]) {
+          const parents = checks(previous,'latest').filter(j => j.name === 'PCWPROPS Core / push guard');
+          if (parents.length && parents.every(j => j.status === 'completed')) break;
+          await sleep(delay);
+        }
+      }
       const number = verifyMerge(row, prs);
-      if (isPush) need(row.parents[0].sha === event.before, 'Unexpected pre-push base');
-      need(tip() === sha, 'Main advanced during validation');
+      const current = tip();
+      if (current !== sha) {
+        need(mode === 'guard' && isPush && oid(current), 'Main advanced during validation');
+        const range = api('/compare/' + sha + '...' + current + '?per_page=1');
+        need(range.status === 'ahead' && range.merge_base_commit.sha === sha,
+          'Superseded revision is not a main ancestor');
+        return 'Verified earlier merge #' + number + ' at ' + sha + ' without modifying main';
+      }
       return 'Approved merge #' + number + ' at ' + sha;
     }
-    need(mode === 'guard' && target.private && isPush, 'No verified main merge. Deployment blocked');
+    need(wasCurrent && tip() === sha && mode === 'guard' && target.private && isPush, 'No verified main merge. Deployment blocked');
     const base = commit(event.before);
     trusted(base.sha);
     const ids = direct(base.sha, sha);
