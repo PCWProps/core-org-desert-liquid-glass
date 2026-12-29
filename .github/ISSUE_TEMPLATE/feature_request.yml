@@ -1,0 +1,67 @@
+name: Feature Request
+description: Propose a change to this project
+title: "feat: "
+labels: ["type: feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe who benefits and how to verify the improvement. Omit credentials and private client information.
+
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: One-sentence description of the feature
+      placeholder: "Add a sample configuration for new contributors"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which area does this feature affect?
+      options:
+        - Product or runtime
+        - Design or accessibility
+        - API or integration
+        - Data or configuration
+        - Documentation
+        - Tests or automation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Motivation
+      description: What problem does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the feature you'd like to add
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: What other approaches did you consider?
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: adr-needed
+    attributes:
+      label: ADR Required?
+      description: Does this change require an Architecture Decision Record?
+      options:
+        - label: Yes — I will file an ADR as part of this work
+        - label: No — this is a minor change that doesn't need an ADR
