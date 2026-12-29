@@ -4,7 +4,7 @@ import { readFileSync, appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
 
-export const target = Object.freeze({"id":1150304680,"name":"PCWProps/core-org-desert-liquid-glass","private":false,"job":"validate","directPR":true});
+export const target = Object.freeze({"id":1150304680,"name":"PCWProps/core-org-desert-liquid-glass","private":false,"job":"validate","workflow":".github/workflows/validate.yml","workflowId":467465464,"anchor":"3e51217ccf51d9dc10a27253a128e7588233c9b7"});
 const need = (ok, reason) => { if (!ok) throw new Error(reason); };
 const oid = id => typeof id === 'string' && /^[0-9a-f]{40}$/.test(id) && !/^0+$/.test(id);
 const branch = 'refs/heads/main';
@@ -59,11 +59,12 @@ export function policy(api, sleep = wait) {
     throw Error('Review pagination limit');
   }
   function checks(sha) {
-    const r = api('/commits/' + sha + '/check-runs?app_id=15368&filter=latest&per_page=100');
+    const r = api('/commits/' + sha + '/check-runs?app_id=15368&filter=all&per_page=100');
     need(r.total_count === r.check_runs.length, 'Truncated validation evidence');
     return r.check_runs.filter(j => j.app?.id === actions && j.head_sha === sha);
   }
-  function verifyMerge(row, prs) {
+  function verifyMerge(row, prs, depth = 0) {
+    need(depth <= 12, 'Historical recovery requires manual review');
     const sha = row.sha;
     need(prs.length === 1 && row.commit.verification?.verified === true && row.parents.length === 1,
       'Expected a signed, linear PR merge');
@@ -76,22 +77,72 @@ export function policy(api, sleep = wait) {
       need(diff.status === 'ahead' && diff.merge_base_commit.sha === base, 'Stale pull request');
     }
     reviewed(pr);
-    const jobs = checks(head);
+    const mergedAt = Date.parse(pr.merged_at);
     const good = j => j.status === 'completed' && j.conclusion === 'success' &&
-      Date.parse(j.completed_at) <= Date.parse(pr.merged_at);
-    let matched = jobs.filter(j => j.name === target.job);
-    if (!matched.length) {
+      Date.parse(j.started_at) <= Date.parse(j.completed_at) && Date.parse(j.completed_at) <= mergedAt;
+    // A later rerun cannot supply, erase or replace evidence that existed at merge time.
+    function atMerge(jobs) {
+      const attempts = new Map();
+      for (const job of jobs) {
+        if (job.name !== target.job) continue;
+        const started = Date.parse(job.started_at);
+        need(Number.isFinite(started) && Number.isSafeInteger(job.check_suite?.id), 'Incomplete check identity');
+        if (started > mergedAt) continue;
+        const previous = attempts.get(job.check_suite.id);
+        if (previous) {
+          need(Date.parse(previous.started_at) !== started, 'Ambiguous check attempts');
+          if (Date.parse(previous.started_at) > started) continue;
+        }
+        attempts.set(job.check_suite.id, job);
+      }
+      return [...attempts.values()];
+    }
+    function inspectRun(job) {
+      need(good(job), 'Required pre-merge validation missing or unsuccessful');
+      const url = new URL(job.details_url);
+      const ids = /\/actions\/runs\/(\d+)\/job\/(\d+)$/.exec(url.pathname);
+      need(ids && url.origin === 'https://github.com' && url.pathname.startsWith('/' + target.name + '/actions/') &&
+        String(job.id) === ids[2], 'Unrecognized check source');
+      const run = api('/actions/runs/' + ids[1]);
+      need(String(run.id) === ids[1] && run.repository.id === target.id && run.head_repository?.id === target.id &&
+        run.workflow_id === target.workflowId && run.path === target.workflow &&
+        run.check_suite_id === job.check_suite.id && run.head_sha === head &&
+        ['pull_request','push'].includes(run.event), 'Unexpected validation workflow or run');
+      return run.event;
+    }
+    const jobs = checks(head);
+    const events = atMerge(jobs).map(inspectRun);
+    if (!events.includes('pull_request')) {
       const candidates = new Set(jobs.filter(j => good(j) && Date.parse(j.started_at) >= Date.parse(pr.created_at))
         .map(j => /^PCWPROPS test merge ([a-f0-9]{40})$/.exec(j.name)?.[1]).filter(Boolean));
       for (const m of (pr.body || '').matchAll(/^<!-- pcwprops-test-merge: ([a-f0-9]{40}) -->$/gm)) candidates.add(m[1]);
-      need(candidates.size === 1, 'Missing exact validation job');
+      need(candidates.size === 1, 'Missing exact pull request validation');
       const tested = commit([...candidates][0]);
       need(tested.parents.length === 2 && tested.parents[0].sha === base && tested.parents[1].sha === head &&
         tested.commit.tree.sha === row.commit.tree.sha, 'Unrelated test commit');
-      matched = checks(tested.sha).filter(j => j.name === target.job);
-      need(matched.every(j => Date.parse(j.started_at) >= Date.parse(pr.created_at)), 'Stale test job');
+      const additional = atMerge(checks(tested.sha));
+      need(additional.every(j => Date.parse(j.started_at) >= Date.parse(pr.created_at)), 'Stale test job');
+      need(additional.map(inspectRun).includes('pull_request'), 'Missing pull request validation');
     }
-    need(matched.length && matched.every(good), 'Required pre-merge validation missing or unsuccessful');
+    if (base !== target.anchor && sha !== target.anchor) {
+      // A valid PR cannot legitimize an intervening unreviewed write. Require
+      // the prior push workflow, or a separately verified signed recovery.
+      const prior = commit(base);
+      if (marker.test(prior.commit.message)) trusted(base, depth + 1);
+      else {
+        const proofs = checks(base).filter(j => j.name === 'PCWPROPS Core / push guard');
+        need(proofs.length && proofs.every(j => j.status === 'completed' && j.conclusion === 'success'),
+          'Parent is missing push clearance');
+        for (const proof of proofs) {
+          const ids = /\/actions\/runs\/(\d+)\/job\/(\d+)$/.exec(proof.details_url);
+          need(ids && String(proof.id) === ids[2], 'Missing parent run identity');
+          const run = api('/actions/runs/' + ids[1]);
+          need(run.repository.id === target.id && run.head_sha === base && run.head_branch === 'main' &&
+            run.event === 'push' && run.path === '.github/workflows/pcwprops-core-guard.yml' &&
+            run.check_suite_id === proof.check_suite.id, 'Parent guard identity mismatch');
+        }
+      }
+    }
     return pr.number;
   }
   // An unverified PR is not proof of a direct push. Only a fully enumerated
@@ -112,7 +163,7 @@ export function policy(api, sleep = wait) {
   function trusted(sha, depth = 0) {
     const row = commit(sha);
     const restored = marker.exec(row.commit.message);
-    if (!restored) return verifyMerge(row, merged(sha));
+    if (!restored) return verifyMerge(row, merged(sha), depth);
     const [, base, pushed] = restored;
     need(depth < 3 && row.author?.id === 41898282 && row.author.login === 'github-actions[bot]' &&
       row.committer?.id === 19864447 && row.committer.login === 'web-flow' &&
@@ -183,7 +234,6 @@ export function policy(api, sleep = wait) {
     const replay = write(ref, restored.sha, 'review(core): preserve changes from ' + after.sha, patch.redo);
     need(replay.commit.tree.sha === after.commit.tree.sha && tip(name) === restored.sha &&
       tip(ref) === replay.sha, 'Review branch changed');
-    if (!target.directPR && !rehearsal) return {ref,sha:replay.sha};
     const pr = api('/pulls', {base:name,head:ref,draft:true,
       title: rehearsal ? 'test(core): isolated rollback rehearsal' : 'Review direct push ' + after.sha.slice(0,12),
       body:'Original commit ' + after.sha + '\n\nRestored by ' + restored.sha +
@@ -223,8 +273,6 @@ export function policy(api, sleep = wait) {
     const restored = restore('main',base,row,patch);
     console.log('Restored tree ' + base.commit.tree.sha + ' at ' + restored.sha);
     const pr = corrective('main',restored,row,patch);
-    if (!pr.number) return 'Restored ' + base.sha + ' at ' + restored.sha +
-      '. Review branch ' + pr.ref + ' queued for the Core App.';
     return 'Restored ' + base.sha + ' at ' + restored.sha + '. Draft PR #' + pr.number + ' preserves ' + sha;
   }
   return {inspect, trusted, patches, write, create, restore, corrective, tip, commit};
@@ -250,7 +298,7 @@ export function drill(p, api, sha, run) {
     const restored = p.restore(name,before,after,patch);
     owned.set(name,restored.sha);
     need(p.tip() === sha, 'Main advanced during drill');
-    if (target.private && target.directPR) {
+    if (target.private) {
       const pr = p.corrective(name,restored,after,patch,true);
       owned.set(pr.ref,pr.sha);
       const closed = api('/pulls/' + pr.number, {state:'closed'}, 'PATCH');
