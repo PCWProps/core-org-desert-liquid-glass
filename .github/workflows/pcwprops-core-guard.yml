@@ -1,0 +1,51 @@
+name: PCWPROPS Core push protection
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+jobs:
+  guard:
+    name: ${{ github.event_name == 'push' && 'PCWPROPS Core / push guard' || 'PCWPROPS Core / recovery drill' }}
+    if: github.repository_id == '1150304680' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      checks: read
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Load a pinned verifier without checking out the pushed tree
+        id: load
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/.github/pcwprops-core/guard.mjs?ref=$GITHUB_SHA" > "$RUNNER_TEMP/guard.mjs"
+          printf '%s  %s\n' 'd0b86a9586d3b2225eb8dae412be32907566fa2fc5a5a716fb6b91dd743fa178' "$RUNNER_TEMP/guard.mjs" | sha256sum --check --strict -
+      - name: Check the GitHub push payload or run a controlled recovery drill
+        id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPERATION: ${{ github.event_name == 'push' && 'guard' || 'drill' }}
+        run: node "$RUNNER_TEMP/guard.mjs" "$OPERATION"
+      - name: Report a violation or an inconclusive guard to repository subscribers
+        if: always() && github.event_name == 'push' && (steps.decision.outputs.incident == 'true' || steps.load.outcome != 'success' || steps.decision.outcome != 'success')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ steps.decision.outputs.detail }}
+        run: |
+          set -euo pipefail
+          title="PCWPROPS Core | main requires review | $GITHUB_SHA"
+          body="${RESULT:-Unable to verify this main update. Check the current tree and signed history before any delivery.}"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "### Incident for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search "$GITHUB_SHA in:title" --json number,title | jq -r --arg t "$title" '[.[]|select(.title==$t)][0].number // empty')
+          if [[ -z "$number" ]]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body See $url"
+          else
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body See $url"
+          fi
