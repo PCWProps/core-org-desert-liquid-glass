@@ -2,6 +2,18 @@
 
 Astra child theme and scoped surface styles for the PCWPROPS Design Operating System v1.0. The theme consumes semantic tokens. The host page supplies its content, typography and imagery. Motion is optional.
 
+## Shared theme and site ownership
+
+PCWPROPS maintains this public theme in `PCWProps/core-org-desert-liquid-glass`. The Design Operating System defines the semantic roles. This repository ships the scoped theme CSS, Astra integration and gallery. Cinema Motion provides optional runtime behavior separately.
+
+| Change | Where it belongs |
+| --- | --- |
+| A reusable new color role | Submit the role for design review, then import the approved stylesheet and check the [public interface](contracts/public-interface.md). |
+| A panel, action or gallery fix | Propose a change here with a reproducible, public example and verify all supported modes. |
+| Site content, integrations or deployment settings | Keep the configuration in the site's own private project. Pin the theme revision, test in staging and retain the previous package for rollback. |
+
+Use synthetic content and redistributable assets in public examples. Remove private URLs, credentials, customer information and unpublished assets before submitting a report. Theme and appearance attributes select styles only. The host application controls authentication and access.
+
 ## Preview and use
 
 Open [the gallery](examples/themes.html) directly in a browser to compare First Light, Morning Haze, Desert Sun, Desert Oasis, Arizona Sky, Desert Nights, Red Rocks and Jane-Aire. The appearance selector currently changes neutral borders. It preserves the selected theme and brand.
